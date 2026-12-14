@@ -47,18 +47,13 @@ jobs:
           path: ${{ steps.artifact.outputs.pdf-name }}
           retention-days: 90
 
-      - name: Commit and push PDF
-        if: github.event_name == 'push'
-        run: |
-          git config user.name "GitHub Actions"
-          git config user.email "actions@github.com"
-
-          PDF_FILE="${{ steps.artifact.outputs.pdf-name }}"
-          if [ -f "$PDF_FILE" ]; then
-            git add "$PDF_FILE"
-            git diff --cached --quiet || git commit -m "chore: update resume PDF [skip ci]"
-            git push
-          else
-            echo "$PDF_FILE not found"
-            exit 1
-          fi
+      - name: Publish latest resume release
+        if: github.ref == 'refs/heads/master'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Latest Resume
+          files: Kaleab_Solomon_Resume.pdf
+          make_latest: true
+          overwrite_files: true
+          fail_on_unmatched_files: true
